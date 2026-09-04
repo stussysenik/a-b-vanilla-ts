@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Northwind Analytics — Dashboard</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#0f172a;--surface:#1e293b;--surface-2:#273449;--surface-3:#334155;
+    --text:#e2e8f0;--text-dim:#94a3b8;--text-faint:#64748b;
+    --border:#334155;--accent:#6366f1;--accent-2:#818cf8;--accent-soft:rgba(99,102,241,.12);
+    --green:#22c55e;--green-soft:rgba(34,197,94,.12);--red:#ef4444;--red-soft:rgba(239,68,68,.12);
+    --amber:#f59e0b;--amber-soft:rgba(245,158,11,.12);--cyan:#06b6d4;
+    --radius:10px;--sidebar-w:232px;
+  }
+  body{margin:0;font-family:"Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-2);text-decoration:none}
+
+  /* Layout */
+  .app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100vh}
+  .sidebar{background:var(--surface);border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 10px 18px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+  .brand .logo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#a855f7);display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+  .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);padding:14px 12px 4px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--text-dim);font-size:13.5px;cursor:pointer}
+  .nav-item:hover{background:var(--surface-2);color:var(--text)}
+  .nav-item.active{background:var(--accent-soft);color:var(--accent-2)}
+  .nav-item .ic{width:18px;text-align:center;opacity:.85}
+  .nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:50px}
+  .sidebar-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px;display:flex;align-items:center;gap:10px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#06b6d4,#3b82f6);display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}
+  .who{display:flex;flex-direction:column;line-height:1.25}
+  .who .name{font-size:13px;font-weight:600;color:var(--text)}
+  .who .role{font-size:11px;color:var(--text-faint)}
+
+  /* Topbar */
+  .topbar{display:flex;align-items:center;gap:16px;padding:14px 28px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:5}
+  .crumb{font-size:13px;color:var(--text-dim)}
+  .crumb b{color:var(--text);font-weight:600}
+  .search{margin-left:8px;display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;gap:8px;flex:0 1 320px}
+  .search input{background:transparent;border:0;color:var(--text);font-size:13px;outline:none;width:100%}
+  .search input::placeholder{color:var(--text-faint)}
+  .topbar-spacer{flex:1}
+  .seg{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .seg button{background:transparent;border:0;color:var(--text-dim);padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+  .seg button.active{background:var(--accent);color:#fff}
+  .iconbtn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);display:grid;place-items:center;cursor:pointer;font-size:15px;position:relative}
+  .iconbtn .dot{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--surface)}
+
+  /* Content */
+  .content{padding:24px 28px 48px;max-width:1200px}
+  .page-title{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .page-sub{color:var(--text-dim);font-size:13px;margin:2px 0 20px}
+
+  /* KPI tiles */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .kpi .label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+  .kpi .value{font-size:28px;font-weight:700;margin:6px 0 8px;letter-spacing:-.02em}
+  .kpi .delta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:50px}
+  .kpi .delta.up{background:var(--green-soft);color:var(--green)}
+  .kpi .delta.down{background:var(--red-soft);color:var(--red)}
+  .kpi .delta .ref{color:var(--text-faint);font-weight:400;margin-left:4px}
+
+  /* Cards */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .card-head{display:flex;align-items:center;margin-bottom:14px}
+  .card-head h3{font-size:15px;font-weight:600;margin:0}
+  .card-head .spacer{flex:1}
+  .card-head .hint{font-size:12px;color:var(--text-faint)}
+  .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:22px}
+
+  /* Chart */
+  .chart-wrap{position:relative;height:240px}
+  .chart-wrap svg{width:100%;height:100%;display:block}
+  .legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--text-dim)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend .swatch{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+  /* Table */
+  .table{width:100%;border-collapse:collapse;font-size:13px}
+  .table th{text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);font-weight:600;border-bottom:1px solid var(--border)}
+  .table td{padding:12px;border-bottom:1px solid var(--border)}
+  .table tr:last-child td{border-bottom:0}
+  .table .cust{display:flex;align-items:center;gap:10px}
+  .table .mini-ava{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+  .status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:50px}
+  .status.paid{background:var(--green-soft);color:var(--green)}
+  .status.pending{background:var(--amber-soft);color:var(--amber)}
+  .status.failed{background:var(--red-soft);color:var(--red)}
+  .status .disc{width:6px;height:6px;border-radius:50%;currentColor:currentColor;background:currentColor}
+
+  /* Donut */
+  .donut-row{display:flex;align-items:center;gap:22px}
+  .donut-legend{flex:1}
+  .donut-legend .row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .donut-legend .row:last-child{border-bottom:0}
+  .donut-legend .row .left{display:flex;align-items:center;gap:8px}
+  .donut-legend .row .pct{color:var(--text-faint);font-variant-numeric:tabular-nums}
+
+  @media(max-width:980px){
+    .kpi-row{grid-template-columns:repeat(2,1fr)}
+    .grid-2{grid-template-columns:1fr}
+    .app{grid-template-columns:1fr}
+    .sidebar{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" data-ab-box="sidebar">
+    <div class="brand"><span class="logo">N</span> Northwind</div>
+    <div class="nav-label">Workspace</div>
+    <div class="nav-item"><span class="ic">📊</span> Dashboard</div>
+    <div class="nav-item active"><span class="ic">📈</span> Analytics</div>
+    <div class="nav-item"><span class="ic">👥</span> Customers <span class="nav-badge">24</span></div>
+    <div class="nav-item"><span class="ic">🛒</span> Orders</div>
+    <div class="nav-item"><span class="ic">📦</span> Products</div>
+    <div class="nav-label">Growth</div>
+    <div class="nav-item"><span class="ic">🧪</span> Experiments <span class="nav-badge">3</span></div>
+    <div class="nav-item"><span class="ic">🎯</span> Campaigns</div>
+    <div class="nav-item"><span class="ic">📣</span> Recommendations</div>
+    <div class="nav-label">Settings</div>
+    <div class="nav-item"><span class="ic">⚙️</span> General</div>
+    <div class="nav-item"><span class="ic">🔌</span> Integrations</div>
+    <div class="sidebar-foot">
+      <div class="avatar">MR</div>
+      <div class="who"><span class="name">Maya Reynolds</span><span class="role">Growth Lead</span></div>
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumb"><b>Analytics</b> / Overview</div>
+      <div class="search"><span>🔍</span><input placeholder="Search customers, orders, experiments…"/></div>
+      <div class="topbar-spacer"></div>
+      <div class="seg" data-ab-box="date-range">
+        <button>7d</button>
+        <button class="active">30d</button>
+        <button>90d</button>
+        <button>YTD</button>
+      </div>
+      <button class="iconbtn">🔔<span class="dot"></span></button>
+      <button class="iconbtn">?</button>
+    </header>
+
+    <main class="content" data-ab-box="dashboard">
+      <h1 class="page-title">Revenue overview</h1>
+      <p class="page-sub">Last updated 2 minutes ago · Data refreshes every 15 minutes</p>
+
+      <!-- KPI row -->
+      <section class="kpi-row" data-ab-box="kpis">
+        <div class="kpi">
+          <div class="label">Monthly recurring revenue</div>
+          <div class="value">$482,910</div>
+          <span class="delta up">▲ 12.4% <span class="ref">vs last month</span></span>
+        </div>
+        <div class="kpi">
+          <div class="label">New customers</div>
+          <div class="value">1,284</div>
+          <span class="delta up">▲ 8.1% <span class="ref">vs last month</span></span>
+        </div>
+        <div class="kpi">
+          <div class="label">Churn rate</div>
+          <div class="value">2.3%</div>
+          <span class="delta down">▲ 0.4% <span class="ref">vs last month</span></span>
+        </div>
+        <div class="kpi">
+          <div class="label">Net revenue retention</div>
+          <div class="value">118%</div>
+          <span class="delta up">▲ 3.0% <span class="ref">vs last month</span></span>
+        </div>
+      </section>
+
+      <!-- Charts row -->
+      <section class="grid-2">
+        <div class="card" data-ab-box="revenue-chart">
+          <div class="card-head">
+            <h3>Revenue &amp; signups</h3>
+            <span class="spacer"></span>
+            <span class="hint">Aug 6 — Sep 4, 2026</span>
+          </div>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 600 240" preserveAspectRatio="none" role="img" aria-label="Revenue and signups over 30 days">
+              <!-- gridlines -->
+              <g stroke="#334155" stroke-width="1">
+                <line x1="0" y1="40"  x2="600" y2="40"/>
+                <line x1="0" y1="90"  x2="600" y2="90"/>
+                <line x1="0" y1="140" x2="600" y2="140"/>
+                <line x1="0" y1="190" x2="600" y2="190"/>
+              </g>
+              <!-- revenue area -->
+              <defs>
+                <linearGradient id="revGrad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#6366f1" stop-opacity=".35"/>
+                  <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,170 L30,162 L60,158 L90,148 L120,140 L150,132 L180,128 L210,118 L240,108 L270,102 L300,92 L330,88 L360,78 L390,70 L420,64 L450,58 L480,50 L510,44 L540,38 L570,32 L600,28 L600,240 L0,240 Z" fill="url(#revGrad)"/>
+              <path d="M0,170 L30,162 L60,158 L90,148 L120,140 L150,132 L180,128 L210,118 L240,108 L270,102 L300,92 L330,88 L360,78 L390,70 L420,64 L450,58 L480,50 L510,44 L540,38 L570,32 L600,28" fill="none" stroke="#818cf8" stroke-width="2.5"/>
+              <!-- signups line -->
+              <path d="M0,210 L30,206 L60,200 L90,196 L120,188 L150,184 L180,178 L210,170 L240,166 L270,158 L300,152 L330,148 L360,140 L390,132 L420,126 L450,118 L480,112 L510,104 L540,98 L570,90 L600,84" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="0"/>
+              <!-- markers -->
+              <g fill="#818cf8">
+                <circle cx="300" cy="92"  r="3.5"/>
+                <circle cx="600" cy="28"  r="3.5"/>
+              </g>
+              <g fill="#22c55e">
+                <circle cx="600" cy="84"  r="3.5"/>
+              </g>
+              <!-- y axis labels -->
+              <g fill="#64748b" font-size="10" font-family="sans-serif">
+                <text x="0" y="34">$600k</text>
+                <text x="0" y="84">$450k</text>
+                <text x="0" y="134">$300k</text>
+                <text x="0" y="184">$150k</text>
+                <text x="0" y="234">$0</text>
+              </g>
+            </svg>
+          </div>
+          <div class="legend">
+            <span><span class="swatch" style="background:#818cf8"></span> Revenue</span>
+            <span><span class="swatch" style="background:#22c55e"></span> Signups</span>
+          </div>
+        </div>
+
+        <div class="card" data-ab-box="plan-breakdown">
+          <div class="card-head"><h3>Revenue by plan</h3><span class="spacer"></span><span class="hint">This month</span></div>
+          <div class="donut-row">
+            <svg viewBox="0 0 120 120" width="132" height="132" role="img" aria-label="Plan breakdown donut">
+              <!-- donut segments. r=46 → circumference ≈ 289. Starter 58% (168), Pro 29% (84), Enterprise 13% (38) -->
+              <g transform="translate(60,60)">
+                <circle r="46" fill="none" stroke="#334155" stroke-width="20"/>
+                <circle r="46" fill="none" stroke="#6366f1" stroke-width="20"
+                  stroke-dasharray="168 289" stroke-dashoffset="0" transform="rotate(-90)"/>
+                <circle r="46" fill="none" stroke="#22c55e" stroke-width="20"
+                  stroke-dasharray="84 289" stroke-dashoffset="-168" transform="rotate(-90)"/>
+                <circle r="46" fill="none" stroke="#f59e0b" stroke-width="20"
+                  stroke-dasharray="38 289" stroke-dashoffset="-252" transform="rotate(-90)"/>
+                <text text-anchor="middle" y="5" fill="#e2e8f0" font-size="20" font-weight="700" font-family="sans-serif">$483k</text>
+              </g>
+            </svg>
+            <div class="donut-legend">
+              <div class="row"><span class="left"><span class="swatch" style="background:#6366f1"></span> Starter</span><span class="pct">58%</span></div>
+              <div class="row"><span class="left"><span class="swatch" style="background:#22c55e"></span> Pro</span><span class="pct">29%</span></div>
+              <div class="row"><span class="left"><span class="swatch" style="background:#f59e0b"></span> Enterprise</span><span class="pct">13%</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Experiments + table -->
+      <section class="grid-2">
+        <div class="card" data-ab-box="experiments">
+          <div class="card-head"><h3>Active experiments</h3><span class="spacer"></span><a href="#" style="font-size:12px">View all →</a></div>
+          <table class="table">
+            <thead><tr><th>Experiment</th><th>Status</th><th>Lift</th><th>Confidence</th></tr></thead>
+            <tbody>
+              <tr><td>Hero CTA copy: "Start free" vs "Get started"</td><td><span class="status paid"><span class="disc"></span> Running</span></td><td style="color:var(--green)">+6.2%</td><td>94%</td></tr>
+              <tr><td>Pricing: show annual toggle first</td><td><span class="status paid"><span class="disc"></span> Running</span></td><td style="color:var(--green)">+3.1%</td><td>81%</td></tr>
+              <tr><td>Onboarding: 3-step vs 5-step</td><td><span class="status pending"><span class="disc"></span> Warmup</span></td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" data-ab-box="recent-signups">
+          <div class="card-head"><h3>Recent signups</h3><span class="spacer"></span><a href="#" style="font-size:12px">Export →</a></div>
+          <table class="table">
+            <thead><tr><th>Customer</th><th>Plan</th><th>MRR</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="cust"><div class="mini-ava" style="background:#6366f1">AC</div>Acme Corp</div></td>
+                <td><span class="status paid"><span class="disc"></span> Enterprise</span></td>
+                <td>$2,400</td>
+              </tr>
+              <tr>
+                <td><div class="cust"><div class="mini-ava" style="background:#22c55e">BL</div>Brightline</div></td>
+                <td><span class="status paid"><span class="disc"></span> Pro</span></td><td>$149</td>
+              </tr>
+              <tr>
+                <td><div class="cust"><div class="mini-ava" style="background:#f59e0b">DA</div>Daybreak Analytics</div></td>
+                <td><span class="status pending"><span class="disc"></span> Starter</span></td><td>$49</td>
+              </tr>
+              <tr>
+                <td><div class="cust"><div class="mini-ava" style="background:#06b6d4">NE</div>Northwind Labs</div></td>
+                <td><span class="status paid"><span class="disc"></span> Pro</span></td><td>$149</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

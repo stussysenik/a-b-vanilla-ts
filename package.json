@@ -1,0 +1,24 @@
+{
+  "name": "ab-vanilla",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Visual A/B testing — click, edit, variant, serve. Vanilla TS.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.editor.json && node scripts/embed-assets.mjs && tsc -p tsconfig.json",
+    "build:binary": "npm run build && bun build src/server.ts --compile --outfile dist/ab",
+    "start": "node dist/server.js",
+    "start:binary": "./dist/ab",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.editor.json --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.17.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

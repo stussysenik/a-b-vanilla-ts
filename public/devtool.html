@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ab · devtool</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#0f0f12;--surface:#18181b;--surface-2:#222226;--surface-2b:#2a2a2f;
+    --border:#2a2a30;--text:#e4e4e7;--muted:#a1a1aa;--muted-2:#71717a;
+    --accent:#6366f1;--accent-hover:#818cf8;--accent-soft:rgba(99,102,241,.12);
+    --green:#22c55e;--amber:#f59e0b;--red:#ef4444;--radius:10px;
+    --mono:ui-monospace,"SF Mono","Cascadia Code","Fira Code",monospace;
+    --sans:ui-sans-serif,system-ui,-apple-system,sans-serif;
+  }
+  html,body{margin:0;height:100%;overflow:hidden;font-family:var(--sans);background:transparent;color:var(--text);font-size:13px;line-height:1.5}
+  #app{background:var(--bg);height:100vh;border-left:1px solid var(--border)}
+  #app{display:flex;flex-direction:column;height:100vh}
+
+  /* Toolbar */
+  .toolbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+  .toolbar .brand{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+  .toolbar .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .toolbar .sep{flex:1}
+  .toolbar .status{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
+  .toolbar .status .indicator{width:6px;height:6px;border-radius:50%;background:var(--muted-2)}
+  .toolbar .status.connected .indicator{background:var(--green)}
+  .toolbar .status.error .indicator{background:var(--red)}
+  .btn{padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:12px;cursor:pointer;font-family:var(--sans)}
+  .btn:hover{background:var(--surface-2b)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:var(--accent-hover)}
+  .btn:disabled{opacity:.5;cursor:default}
+
+  /* Main layout */
+  .main{display:flex;flex:1;min-height:0}
+  .sidebar{width:280px;min-width:200px;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;background:var(--surface)}
+  .content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+  /* Tabs */
+  .tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+  .tab{padding:10px 16px;font-size:12px;font-weight:500;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s}
+  .tab.active{color:var(--text);border-bottom-color:var(--accent)}
+  .tab:hover:not(.active){color:var(--text);background:var(--surface-2)}
+
+  /* Box list */
+  .box-list{flex:1;overflow-y:auto;padding:8px}
+  .box-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:all .12s;border:1px solid transparent;margin-bottom:2px}
+  .box-item:hover{background:var(--surface-2)}
+  .box-item.selected{background:var(--accent-soft);border-color:var(--accent)}
+  .box-item .tag{font-family:var(--mono);font-size:11px;color:var(--accent);min-width:48px;flex-shrink:0}
+  .box-item .name{font-size:12px;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .box-item .preview{font-size:11px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:none}
+  .box-item .badge{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--surface-2);color:var(--muted-2);font-family:var(--mono)}
+
+  /* Inspector */
+  .inspector{flex:1;overflow-y:auto;padding:16px}
+  .inspector-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);text-align:center;gap:8px}
+  .inspector-empty .icon{font-size:32px;opacity:.5}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+  .field input,.field textarea,.field select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:var(--mono)}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--accent)}
+  .field textarea{resize:vertical;min-height:60px;font-family:var(--mono)}
+  .field-row{display:flex;gap:8px}
+  .field-row .field{flex:1}
+
+  /* Change type pills */
+  .type-pills{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+  .type-pill{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font-size:11px;cursor:pointer;transition:all .12s}
+  .type-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .type-pill:hover:not(.active){color:var(--text);border-color:var(--muted-2)}
+
+  /* Element preview card */
+  .el-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px}
+  .el-card .sel{font-family:var(--mono);font-size:11px;color:var(--accent);word-break:break-all;margin-bottom:8px}
+  .el-card .meta{display:flex;gap:12px;font-size:11px;color:var(--muted)}
+  .el-card .meta span{display:flex;align-items:center;gap:4px}
+
+  /* Variants panel */
+  .variants-panel{padding:16px;overflow-y:auto;flex:1}
+  .variant-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:8px}
+  .variant-item .v-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .variant-item .v-name{font-weight:600;font-size:13px;flex:1}
+  .variant-item .v-traffic{font-size:11px;color:var(--accent);font-family:var(--mono)}
+  .variant-item .v-changes{font-size:11px;color:var(--muted);font-family:var(--mono)}
+
+  /* Save bar */
+  .save-bar{padding:12px 16px;border-top:1px solid var(--border);background:var(--surface);display:flex;gap:8px;align-items:center;flex-shrink:0}
+  .save-bar input[type=text]{flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:var(--sans)}
+  .save-bar input[type=number]{width:64px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:var(--mono)}
+
+  /* Empty state for variants */
+  .empty-state{text-align:center;padding:48px 24px;color:var(--muted)}
+  .empty-state .icon{font-size:40px;margin-bottom:12px;opacity:.4}
+  .empty-state p{margin:0;font-size:13px}
+
+  /* Resize handle */
+  .resize-handle{width:4px;cursor:ew-resize;background:var(--border);transition:background .15s;flex-shrink:0}
+  .resize-handle:hover{background:var(--accent)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="toolbar">
+    <div class="brand"><span class="dot"></span> ab · devtool</div>
+    <div class="sep"></div>
+    <div class="status" id="status"><span class="indicator"></span><span id="status-text">connecting…</span></div>
+    <button class="btn" id="btn-refresh" title="Refresh box list">↻</button>
+    <button class="btn primary" id="btn-demo" title="Load demo page">Demo</button>
+  </div>
+  <div class="main">
+    <div class="sidebar">
+      <div class="tabs">
+        <div class="tab active" data-tab="boxes">Boxes</div>
+        <div class="tab" data-tab="variants">Variants</div>
+      </div>
+      <div id="panel-boxes" class="box-list"></div>
+      <div id="panel-variants" class="variants-panel" style="display:none"></div>
+    </div>
+    <div class="resize-handle" id="resize"></div>
+    <div class="content">
+      <div class="inspector" id="inspector">
+        <div class="inspector-empty">
+          <div class="icon">⬡</div>
+          <p>Select a box from the sidebar to inspect and edit it.</p>
+        </div>
+      </div>
+      <div class="save-bar" id="save-bar" style="display:none">
+        <input type="text" id="variant-name" placeholder="Variant name" value=""/>
+        <input type="number" id="variant-traffic" min="0" max="100" value="50" title="Traffic %"/>
+        <span style="font-size:11px;color:var(--muted)">%</span>
+        <button class="btn primary" id="btn-save">Save variant</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="/dist/devtool.js"></script>
+</body>
+</html>

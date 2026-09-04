@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Demo · ab visual</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#f8f9fa;--surface:#fff;--text:#1a1a2e;--muted:#6b7280;
+    --accent:#6366f1;--accent-soft:#eef2ff;--border:#e5e7eb;
+    --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);
+  }
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .container{max-width:960px;margin:0 auto;padding:0 24px}
+
+  /* Hero */
+  .hero{background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#a855f7 100%);color:#fff;padding:80px 0;text-align:center}
+  .hero h1{font-size:48px;font-weight:800;margin:0 0 12px;letter-spacing:-.02em}
+  .hero p{font-size:20px;opacity:.9;margin:0 0 32px}
+  .hero-cta{display:inline-block;background:#fff;color:#6366f1;padding:14px 32px;border-radius:50px;font-weight:700;text-decoration:none;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+  .hero-cta:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+
+  /* Features grid */
+  .features{padding:64px 0}
+  .features h2{text-align:center;font-size:32px;font-weight:700;margin:0 0 40px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow)}
+  .card-icon{width:48px;height:48px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;font-size:24px;margin-bottom:16px}
+  .card h3{font-size:18px;font-weight:700;margin:0 0 8px}
+  .card p{color:var(--muted);margin:0;font-size:14px}
+
+  /* Pricing */
+  .pricing{padding:64px 0;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .pricing h2{text-align:center;font-size:32px;font-weight:700;margin:0 0 40px}
+  .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;max-width:800px;margin:0 auto}
+  .price-card{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center}
+  .price-card.featured{border-color:var(--accent);position:relative}
+  .price-card.featured::before{content:"Popular";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:50px;text-transform:uppercase;letter-spacing:.05em}
+  .price-card .plan{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+  .price-card .amount{font-size:42px;font-weight:800;margin:0}
+  .price-card .amount span{font-size:16px;font-weight:400;color:var(--muted)}
+  .price-card ul{list-style:none;padding:0;margin:24px 0}
+  .price-card li{padding:8px 0;font-size:14px;color:var(--muted)}
+  .price-card .btn{display:block;width:100%;padding:12px;border-radius:10px;border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
+  .price-card.featured .btn{background:var(--accent);color:#fff}
+
+  /* Testimonial */
+  .testimonial{padding:64px 0;text-align:center}
+  .testimonial blockquote{font-size:24px;font-weight:500;font-style:italic;max-width:640px;margin:0 auto 24px;color:var(--text)}
+  .testimonial cite{font-style:normal;font-weight:600;color:var(--muted);font-size:14px}
+  .testimonial .stars{color:#f59e0b;font-size:20px;margin-bottom:16px}
+
+  /* CTA banner */
+  .cta-banner{background:var(--accent);color:#fff;padding:48px 0;text-align:center;margin-top:64px}
+  .cta-banner h2{font-size:28px;font-weight:700;margin:0 0 8px}
+  .cta-banner p{opacity:.9;margin:0 0 24px}
+  .cta-banner .btn{display:inline-block;background:#fff;color:var(--accent);padding:12px 28px;border-radius:50px;font-weight:700;text-decoration:none;font-size:15px}
+
+  /* Footer */
+  .footer{padding:32px 0;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<section class="hero" data-ab-box="hero">
+  <h1>Ship faster with visual A/B tests</h1>
+  <p>Click any element. Edit it. Save a variant. No code required.</p>
+  <a href="#pricing" class="hero-cta">Start free trial</a>
+</section>
+
+<section class="features" data-ab-box="features">
+  <div class="container">
+    <h2>Everything you need</h2>
+    <div class="grid">
+      <div class="card" data-ab-box="feature-card">
+        <div class="card-icon">🎯</div>
+        <h3>Visual Editor</h3>
+        <p>Point and click to select any element on your page. Edit text, styles, or hide elements instantly.</p>
+      </div>
+      <div class="card" data-ab-box="feature-card">
+        <div class="card-icon">⚡</div>
+        <h3>Instant Preview</h3>
+        <p>See your changes live before saving. No refresh, no build step, no waiting.</p>
+      </div>
+      <div class="card" data-ab-box="feature-card">
+        <div class="card-icon">📊</div>
+        <h3>Traffic Splitting</h3>
+        <p>Assign traffic percentages to each variant. Users get a sticky experience via cookies.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing" data-ab-box="pricing">
+  <div class="container">
+    <h2>Simple pricing</h2>
+    <div class="pricing-grid">
+      <div class="price-card" data-ab-box="price-card">
+        <div class="plan">Starter</div>
+        <p class="amount">$0<span>/mo</span></p>
+        <ul>
+          <li>3 active variants</li>
+          <li>1,000 visits/mo</li>
+          <li>Community support</li>
+        </ul>
+        <a href="#" class="btn">Get started</a>
+      </div>
+      <div class="price-card featured" data-ab-box="price-card">
+        <div class="plan">Pro</div>
+        <p class="amount">$29<span>/mo</span></p>
+        <ul>
+          <li>Unlimited variants</li>
+          <li>100,000 visits/mo</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#" class="btn">Start free trial</a>
+      </div>
+      <div class="price-card" data-ab-box="price-card">
+        <div class="plan">Team</div>
+        <p class="amount">$99<span>/mo</span></p>
+        <ul>
+          <li>Everything in Pro</li>
+          <li>Unlimited visits</li>
+          <li>SSO & audit logs</li>
+        </ul>
+        <a href="#" class="btn">Contact sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="testimonial" data-ab-box="testimonial">
+  <div class="container">
+    <div class="stars">★★★★★</div>
+    <blockquote>"This tool cut our A/B setup time from hours to minutes. The visual editor is a game-changer."</blockquote>
+    <cite>— Sarah K., Product Lead at Acme</cite>
+  </div>
+</section>
+
+<section class="cta-banner" data-ab-box="cta">
+  <div class="container">
+    <h2>Ready to optimize?</h2>
+    <p>Start running visual A/B tests in under 60 seconds.</p>
+    <a href="#" class="btn">Get started free</a>
+  </div>
+</section>
+
+<footer class="footer" data-ab-box="footer">
+  <div class="container">
+    <p>&copy; 2024 ab · visual. Built for speed.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Eiffel Tower - Wikipedia</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --wiki-bg:#fff;--wiki-text:#202122;--wiki-link:#0645ad;--wiki-link-vis:#0b0080;
+    --wiki-border:#a2a9b1;--wiki-rule:#a7d7f9;--wiki-infobox-bg:#f8f9fa;
+    --wiki-heading:#000;--wiki-muted:#54595d;--wiki-toc-bg:#f8f9fa;
+  }
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Lato,Helvetica,Arial,sans-serif;background:var(--wiki-bg);color:var(--wiki-text);font-size:14px;line-height:1.6}
+  a{color:var(--wiki-link);text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:visited{color:var(--wiki-link-vis)}
+
+  /* Top bar */
+  .mw-header{display:flex;align-items:center;justify-content:space-between;padding:8px 24px;border-bottom:1px solid var(--wiki-border);background:#fff;position:sticky;top:0;z-index:10}
+  .mw-logo{display:flex;align-items:center;gap:8px;font-family:"Linux Libertine",Georgia,serif;font-size:22px;font-weight:700;color:var(--wiki-text)}
+  .mw-logo .glyph{font-size:28px}
+  .mw-search{display:flex;align-items:center;gap:4px;flex:0 1 400px}
+  .mw-search input{flex:1;padding:6px 10px;border:1px solid var(--wiki-border);border-radius:2px;font-size:13px}
+  .mw-search button{padding:6px 12px;background:#f8f9fa;border:1px solid var(--wiki-border);border-radius:2px;cursor:pointer}
+  .mw-acct{font-size:13px;color:var(--wiki-link);display:flex;gap:12px}
+
+  /* Layout: sidebar + content */
+  .mw-body{display:flex;max-width:1200px;margin:0 auto}
+  .mw-sidebar{width:220px;flex-shrink:0;padding:16px;font-size:13px;border-right:1px solid #eaecf0;position:sticky;top:52px;align-self:flex-start;max-height:calc(100vh - 52px);overflow:auto}
+  .mw-sidebar .portal{margin-bottom:18px}
+  .mw-sidebar h3{font-size:11px;color:var(--wiki-muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px;font-weight:400}
+  .mw-sidebar ul{list-style:none;margin:0;padding:0}
+  .mw-sidebar li{padding:2px 0}
+  .mw-content{flex:1;padding:0 24px 40px;min-width:0}
+  .mw-siteSub{font-size:13px;color:var(--wiki-muted);font-style:italic;margin-top:6px}
+
+  /* Article heading */
+  .mw-firstHeading{font-family:"Linux Libertine",Georgia,serif;font-size:28px;font-weight:400;border-bottom:1px solid var(--wiki-border);padding-bottom:6px;margin:20px 0 4px;line-height:1.3}
+  .mw-indicators{float:right;display:flex;gap:6px;margin-top:4px}
+  .mw-star{background:#f8e893;padding:2px 6px;border-radius:2px;font-size:11px;border:1px solid #d4c455}
+
+  /* Infobox */
+  .mw-infobox{float:right;width:300px;margin:12px 0 16px 20px;border:1px solid var(--wiki-border);background:var(--wiki-infobox-bg);font-size:13px;line-height:1.5}
+  .mw-infobox .ib-img{background:#eaecf0;height:200px;display:grid;place-items:center;color:var(--wiki-muted);font-size:12px;text-align:center;position:relative;overflow:hidden}
+  .mw-infobox .ib-img svg{width:100%;height:100%;display:block}
+  .mw-infobox .ib-caption{padding:6px 10px;font-size:12px;color:var(--wiki-muted);text-align:center;background:#eaecf0}
+  .mw-infobox .ib-title{padding:10px;text-align:center;font-weight:700;font-size:16px;background:#cedff2}
+  .mw-infobox table{width:100%;border-collapse:collapse}
+  .mw-infobox th{text-align:left;padding:5px 10px;background:#cedff2;font-weight:700;width:40%;vertical-align:top;border-top:1px solid var(--wiki-border)}
+  .mw-infobox td{padding:5px 10px;border-top:1px solid var(--wiki-border);vertical-align:top}
+  .mw-infobox tr:first-child th,.mw-infobox tr:first-child td{border-top:0}
+
+  /* TOC */
+  .mw-toc{border:1px solid var(--wiki-border);background:var(--wiki-toc-bg);display:inline-block;padding:12px 16px;margin:12px 0;font-size:13px}
+  .mw-toc .toctitle{font-weight:700;text-align:center;margin-bottom:6px}
+  .mw-toc .toctoggle{display:none}
+  .mw-toc ul{list-style:none;margin:0;padding:0}
+  .mw-toc li{margin:3px 0}
+  .mw-toc .toclevel-1 ul{padding-left:18px}
+  .mw-toc .tocnumber{color:var(--wiki-muted);margin-right:4px}
+
+  /* Body */
+  .mw-parser-output p{margin:8px 0}
+  .mw-parser-output h2{font-family:"Linux Libertine",Georgia,serif;font-size:21px;font-weight:400;border-bottom:1px solid var(--wiki-border);padding-bottom:4px;margin:28px 0 8px}
+  .mw-parser-output h3{font-size:16px;font-weight:700;margin:18px 0 6px;font-family:inherit;border:0;padding:0}
+  .mw-parser-output ul{margin:6px 0 6px 24px;padding:0}
+  .mw-parser-output li{margin-bottom:3px}
+  .mw-editsection{display:none}
+
+  /* Quotes / hatnote */
+  .mw-hatnote{background:#f8f9fa;border-left:4px solid var(--wiki-rule);padding:6px 12px;margin:8px 0;font-size:13px;color:var(--wiki-muted);font-style:italic}
+  .mw-quote{border-left:3px solid #eaecf0;margin:12px 0;padding:4px 16px;color:#202122;font-style:italic}
+
+  /* References */
+  .mw-references{margin-top:24px;border-top:1px solid var(--wiki-border);padding-top:8px}
+  .mw-references ol{margin:6px 0 0 28px;padding:0}
+  .mw-references li{font-size:13px;margin-bottom:6px}
+  .mw-cite-jumpup{color:var(--wiki-link);font-size:11px}
+
+  /* Categories */
+  .mw-catbar{border:1px solid var(--wiki-border);background:var(--wiki-toc-bg);padding:8px 12px;margin-top:24px;font-size:13px}
+  .mw-catbar ul{display:flex;flex-wrap:wrap;gap:4px 0;list-style:none;margin:4px 0 0;padding:0}
+  .mw-catbar li{padding:2px 8px;border-right:1px solid var(--wiki-border)}
+  .mw-catbar li:last-child{border-right:0}
+
+  /* Footer */
+  .mw-footer{border-top:1px solid var(--wiki-border);padding:16px 24px;font-size:12px;color:var(--wiki-muted);max-width:1200px;margin:0 auto}
+  .mw-footer a{color:var(--wiki-link)}
+
+  @media(max-width:900px){
+    .mw-sidebar{display:none}
+    .mw-infobox{float:none;width:100%;margin:12px 0}
+  }
+</style>
+</head>
+<body>
+
+<header class="mw-header">
+  <div class="mw-logo"><span class="glyph">W</span> Wikipedia</div>
+  <div class="mw-search">
+    <input placeholder="Search Wikipedia"/>
+    <button>Search</button>
+  </div>
+  <div class="mw-acct"><a href="#">Create account</a><a href="#">Log in</a></div>
+</header>
+
+<div class="mw-body">
+  <aside class="mw-sidebar">
+    <div class="portal"><h3>Main menu</h3>
+      <ul><li><a href="#">Main page</a></li><li><a href="#">Contents</a></li><li><a href="#">Current events</a></li><li><a href="#">Random article</a></li><li><a href="#">About Wikipedia</a></li><li><a href="#">Contact us</a></li><li><a href="#">Donate</a></li></ul>
+    </div>
+    <div class="portal"><h3>Contribute</h3>
+      <ul><li><a href="#">Help</a></li><li><a href="#">Learn to edit</a></li><li><a href="#">Community portal</a></li><li><a href="#">Recent changes</a></li></ul>
+    </div>
+    <div class="portal"><h3>Tools</h3>
+      <ul><li><a href="#">What links here</a></li><li><a href="#">Related changes</a></li><li><a href="#">Upload file</a></li><li><a href="#">Special pages</a></li><li><a href="#">Printable version</a></li></ul>
+    </div>
+    <div class="portal"><h3>Languages</h3>
+      <ul><li><a href="#">Français</a></li><li><a href="#">Español</a></li><li><a href="#">Deutsch</a></li><li><a href="#">日本語</a></li><li><a href="#">Русский</a></li><li><a href="#">العربية</a></li></ul>
+    </div>
+  </aside>
+
+  <main class="mw-content" data-ab-box="article">
+    <div class="mw-indicators"><span class="mw-star">★ Featured article</span></div>
+    <h1 class="mw-firstHeading">Eiffel Tower</h1>
+    <div class="mw-siteSub">From Wikipedia, the free encyclopedia</div>
+
+    <aside class="mw-infobox" data-ab-box="infobox">
+      <div class="ib-title">Tour Eiffel</div>
+      <div class="ib-img">
+        <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line drawing of the Eiffel Tower">
+          <rect width="300" height="200" fill="#eaecf0"/>
+          <g fill="none" stroke="#54595d" stroke-width="1.2">
+            <!-- tower profile: four legs narrowing to spire -->
+            <path d="M104,190 L134,110 L142,110 L122,60 L128,60 L118,20 L130,60 L136,60 L116,110 L124,110 L154,190 Z"/>
+            <path d="M104,190 L154,190" stroke-width="2"/>
+            <!-- first platform -->
+            <line x1="116" y1="110" x2="144" y2="110" stroke-width="1.6"/>
+            <line x1="112" y1="120" x2="148" y2="120"/>
+            <!-- second platform -->
+            <line x1="120" y1="60" x2="140" y2="60" stroke-width="1.6"/>
+            <line x1="118" y1="68" x2="142" y2="68"/>
+            <!-- lattice hints -->
+            <path d="M134,110 L122,60 M142,110 L128,60 M124,110 L136,60 M116,110 L144,110"/>
+            <line x1="118" y1="20" x2="122" y2="20" stroke-width="1.5"/>
+            <!-- antenna -->
+            <line x1="120" y1="20" x2="120" y2="4"/>
+          </g>
+          <text x="150" y="180" text-anchor="middle" fill="#72777d" font-size="9" font-family="sans-serif">Champ de Mars, Paris — 1889</text>
+        </svg>
+      </div>
+      <div class="ib-caption">The Eiffel Tower on the Champ de Mars in Paris</div>
+      <table>
+        <tr><th colspan="2" style="text-align:center">Eiffel Tower</th></tr>
+        <tr><th>Type</th><td>Observation tower / Radio broadcasting tower</td></tr>
+        <tr><th>Location</th><td>7th arrondissement, Paris, France</td></tr>
+        <tr><th>Coordinates</th><td>48°51′29.6″N 2°17′40.2″E</td></tr>
+        <tr><th>Elevation</th><td>330&nbsp;m (1,083&nbsp;ft) incl. antenna</td></tr>
+        <tr><th>Built</th><td>28 January 1887 – 15 March 1889</td></tr>
+        <tr><th>Inaugurated</th><td>31 March 1889</td></tr>
+        <tr><th>Designer</th><td>Stephen Sauvestre (architect)<br/>Maurice Koechlin &amp; Émile Nouguier (engineers)</td></tr>
+        <tr><th>Structural engineer</th><td>Gustave Eiffel</td></tr>
+        <tr><th>Owner</th><td>City of Paris</td></tr>
+        <tr><th>Managed by</th><td>Société d'Exploitation de la Tour Eiffel</td></tr>
+        <tr><th>Visitors</th><td>6.91 million (2023)</td></tr>
+        <tr><th>Website</th><td><a href="#">toureiffel.paris</a></td></tr>
+      </table>
+    </aside>
+
+    <div class="mw-parser-output">
+
+      <p>The <b>Eiffel Tower</b> (<span lang="fr">Tour Eiffel</span>) is a wrought-iron lattice tower on the <a href="#">Champ de Mars</a> in <a href="#">Paris</a>, France. It is named after the engineer <a href="#">Gustave Eiffel</a>, whose company designed and built the tower.</p>
+
+      <div class="mw-hatnote">"Eiffel" redirects here. For other uses, see Eiffel (disambiguation).</div>
+
+      <p>Constructed from 1887 to 1889 as the centerpiece of the <a href="#">1889 World's Fair</a>, the tower was initially criticized by some of France's leading artists and intellectuals for its design, but it has become a global cultural icon of France and one of the most recognizable structures in the world. The Eiffel Tower is the most-visited paid monument in the world: 6.91 million people ascended it in 2023. It was designated a <a href="#">monument historique</a> in 1964, and named part of a <a href="#">UNESCO</a> <a href="#">World Heritage Site</a> ("Paris, Banks of the Seine") in 1991.</p>
+
+      <div class="mw-toc" data-ab-box="toc">
+        <div class="toctitle">Contents</div>
+        <ul>
+          <li class="toclevel-1"><a href="#"><span class="tocnumber">1</span> <span class="toctext">Design</span></a>
+            <ul>
+              <li class="toclevel-2"><a href="#"><span class="tocnumber">1.1</span> <span class="toctext">Material</span></a></li>
+              <li class="toclevel-2"><a href="#"><span class="tocnumber">1.2</span> <span class="toctext">Wind considerations</span></a></li>
+            </ul>
+          </li>
+          <li class="toclevel-1"><a href="#"><span class="tocnumber">2</span> <span class="toctext">History</span></a>
+            <ul>
+              <li class="toclevel-2"><a href="#"><span class="tocnumber">2.1</span> <span class="toctext">Origin</span></a></li>
+              <li class="toclevel-2"><a href="#"><span class="tocnumber">2.2</span> <span class="toctext">Construction</span></a></li>
+            </ul>
+          </li>
+          <li class="toclevel-1"><a href="#"><span class="tocnumber">3</span> <span class="toctext">Height changes</span></a></li>
+          <li class="toclevel-1"><a href="#"><span class="tocnumber">4</span> <span class="toctext">Tourist facilities</span></a></li>
+          <li class="toclevel-1"><a href="#"><span class="tocnumber">5</span> <span class="toctext">Communications</span></a></li>
+          <li class="toclevel-1"><a href="#"><span class="tocnumber">6</span> <span class="toctext">Illumination copyright</span></a></li>
+          <li class="toclevel-1"><a href="#"><span class="tocnumber">7</span> <span class="toctext">Gallery</span></a></li>
+          <li class="toclevel-1"><a href="#"><span class="tocnumber">8</span> <span class="toctext">See also</span></a></li>
+          <li class="toclevel-1"><a href="#"><span class="tocnumber">9</span> <span class="toctext">References</span></a></li>
+          <li class="toclevel-1"><a href="#"><span class="tocnumber">10</span> <span class="toctext">External links</span></a></li>
+        </ul>
+      </div>
+
+      <h2><span class="mw-headline">Design</span></h2>
+      <h3><span class="mw-headline">Material</span></h3>
+      <p>The Eiffel Tower is <a href="#">puddled iron</a>, a form of wrought iron used in the 19th century. The tower is composed of four enormous arched legs, set on masonry piers, that curve inward until joining in a single, tapered tower. It was the first structure to exceed 300 metres, surpassing the previous tallest building in the world, the Washington Monument.</p>
+      <p>The tower has 18,038 metallic parts joined by 2.5 million rivets. Its weight is 7,300 tonnes of iron and 10,000 tonnes in total. A layer of paint, applied every seven years, protects the iron from rust and weighs approximately 60 tonnes per coat.</p>
+
+      <h3><span class="mw-headline">Wind considerations</span></h3>
+      <p>What is perhaps most remarkable about the tower is its safety margin against wind loading. Eiffel used empirical methods and graphical analysis to design the tower so that the maximum wind pressure on any surface would be resisted by the curvature of the ironwork. When the wind blows, the top sways by no more than 6–7 cm (2–3 in).</p>
+
+      <h2><span class="mw-headline">History</span></h2>
+      <h3><span class="mw-headline">Origin</span></h3>
+      <p>The design of the Eiffel Tower was originated by two senior engineers working for the "Compagnie des Établissements Eiffel" — <a href="#">Maurice Koechlin</a> and <a href="#">Émile Nouguier</a> — in 1884. The first sketch, drawn by Koechlin in June 1884, was of a large pylon made of four lattice girders that separated at the base and came together at the top.</p>
+      <p>The project was enhanced by <a href="#">Stephen Sauvestre</a>, the head of the architectural division, who added the decorative arches of the base, a glass pavilion on the first level, and the cupola at the top. Eiffel approved the project enthusiastically and filed a patent on 18 September 1884.</p>
+
+      <h3><span class="mw-headline">Construction</span></h3>
+      <p>Work on the foundations began on 28 January 1887 and took five months. The ironwork was prepared in a factory in <a href="#">Levallois-Perret</a> on the outskirts of Paris. Each of the 18,000 pieces was designed on a 1:10 scale drawing and assembled using approximately 2.5 million thermally assembled rivets.</p>
+      <p>The main structural work was completed at the end of March 1889, and on 31 March, Eiffel led a group of government officials and press to the top, hoisting a large <a href="#">Tricolour</a> to the accompaniment of a 25-gun salute. The tower was the tallest man-made structure in the world until the completion of the Chrysler Building in New York in 1930.</p>
+
+      <h2><span class="mw-headline">Height changes</span></h2>
+      <p>The tower was 312 m (1,024 ft) tall when built. Its height has changed over the decades with the addition and replacement of broadcast antennas. A radio antenna was added in 1909, raising it to 320.75 m; subsequent antennas in 1957 and 2000 brought it to its current height of 330 m (1,083 ft).</p>
+
+      <h2><span class="mw-headline">Tourist facilities</span></h2>
+      <p>The tower has three levels open to the public. Restaurants and bars are located on the first and second levels. The top level's upper platform is 276 m (906 ft) above the ground — the highest observation deck accessible to the public in the <a href="#">European Union</a>. Tickets may be purchased to ascend by stairs or lift to the first and second levels. The climb from ground level to the first level is over 300 steps; the climb from the first to the second is another 300 steps.</p>
+
+      <h2><span class="mw-headline">Communications</span></h2>
+      <p>Since the beginning of the 20th century, the Eiffel Tower has been used for radio transmission. Set in 1909, the underground radio station was long the headquarters of the French military's radiographic service. Permanent digital television antennas were installed in 1957; the tower is now home to over 100 antennae for radio and television broadcasting.</p>
+
+      <h2><span class="mw-headline">Illumination copyright</span></h2>
+      <p>The tower and its image have been in the public domain since 1993, 70 years after Eiffel's death. In June 1990, however, a French court ruled that a special lighting display on the tower in 1989 (for the tower's centennial) was an "original visual creation" protected by copyright. The <a href="#">Société d'Exploitation de la Tour Eiffel</a> now asserts copyright over images of the illuminated tower.</p>
+
+      <h2><span class="mw-headline">See also</span></h2>
+      <ul>
+        <li><a href="#">List of tallest towers in the world</a></li>
+        <li><a href="#">List of tallest buildings and structures</a></li>
+        <li><a href="#">Eiffel Tower (Paris, Ontario)</a></li>
+        <li><a href="#">Eiffel Tower replicas and derivatives</a></li>
+      </ul>
+
+      <h2><span class="mw-headline">References</span></h2>
+      <div class="mw-references">
+        <ol>
+          <li>Harvie, David I. (2006). <i>Eiffel: The Genius Who Reinvented Himself</i>. Stroud: Sutton. ISBN 0-7509-3329-7.</li>
+          <li>Loyrette, Henri (1985). <i>Gustave Eiffel</i>. New York: Rizzoli. ISBN 0-8478-0631-6.</li>
+          <li>"The Eiffel Tower". Société d'Exploitation de la Tour Eiffel. Retrieved 14 June 2024.</li>
+          <li>UNESCO World Heritage Centre. "Paris, Banks of the Seine". Retrieved 14 June 2024.</li>
+          <li>Jonnes, Jill (2009). <i>Eiffel's Tower: And the World's Fair Where Buffalo Bill Beguiled Paris</i>. Penguin. ISBN 978-0-14-311655-4.</li>
+        </ol>
+      </div>
+
+      <h2><span class="mw-headline">External links</span></h2>
+      <ul>
+        <li><a href="#">Official website</a> — toureiffel.paris</li>
+        <li><a href="#">Eiffel Tower</a> at <i>Structurae</i></li>
+        <li><a href="#">Eiffel Tower</a> at the UNESCO World Heritage Centre</li>
+      </ul>
+    </div>
+
+    <div class="mw-catbar" data-ab-box="categories">
+      <b>Categories:</b>
+      <ul>
+        <li>1889 establishments in France</li>
+        <li>Buildings and structures in the 7th arrondissement of Paris</li>
+        <li>Eiffel Tower</li>
+        <li>Iron buildings</li>
+        <li>Landmarks in Paris</li>
+        <li>Towers completed in 1889</li>
+        <li>Tourist attractions in Paris</li>
+        <li>World Heritage Sites in France</li>
+      </ul>
+    </div>
+  </main>
+</div>
+
+<footer class="mw-footer">
+  <p>This page was last edited on 3 September 2026, at 14:22 (UTC). Text is available under the <a href="#">Creative Commons Attribution-ShareAlike License 4.0</a>; additional terms may apply.</p>
+  <p><a href="#">Privacy policy</a> · <a href="#">About Wikipedia</a> · <a href="#">Disclaimers</a> · <a href="#">Contact Wikipedia</a> · <a href="#">Code of Conduct</a> · <a href="#">Developers</a> · <a href="#">Statistics</a> · <a href="#">Cookie statement</a> · <a href="#">Mobile view</a></p>
+</footer>
+
+</body>
+</html>
